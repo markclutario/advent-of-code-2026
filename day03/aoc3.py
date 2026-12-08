@@ -1,6 +1,11 @@
 from itertools import combinations
 import numpy as np
-import math
+
+
+def get_distance(a, b):
+    delta_x = a[0] - b[0]
+    delta_y = a[1] - b[1]
+    return delta_x, delta_y, np.sqrt(delta_x**2 + delta_y**2)
 
 
 def main():
@@ -8,52 +13,44 @@ def main():
         mat = [list(line.strip()) for line in f_input.readlines()]
         mat_np = np.array(mat) == "#"
 
-    mat_coords = np.argwhere(mat_np)
 
-    comb_count = math.comb(len(mat_coords), 4)
+    mat_shape = mat_np.shape
+    mat_coords = np.argwhere(mat_np).tolist()
 
-    breakpoint()
+    comb_coords = list(combinations(mat_coords, 2))
 
-    comb_coords = combinations(mat_coords, 4)
+    print(mat_np)
+    print(mat_shape)
+    print(mat_coords)
 
     count = 0
-    coord_count = 0
+    squares = []
+
     for coords in comb_coords:
-        a, b, c, d = coords
-        dist = [
-            (a[0] - b[0])**2 + (a[1] - b[1])**2,
-            (a[0] - c[0])**2 + (a[1] - c[1])**2,
-            (a[0] - d[0])**2 + (a[1] - d[1])**2,
-            (b[0] - c[0])**2 + (b[1] - c[1])**2,
-            (b[0] - d[0])**2 + (b[1] - d[1])**2,
-            (c[0] - d[0])**2 + (c[1] - d[1])**2,
+        delta_x, delta_y, dist = get_distance(coords[0], coords[1])
+        coord_2 = [coords[1][0] + delta_y, coords[1][1] - delta_x]
+
+        delta_x, delta_y, dist = get_distance(coords[1], coord_2)
+        coord_3 = [coord_2[0] + delta_y, coord_2[1] - delta_x]
+
+        square = [
+            coords[0],
+            coords[1],
+            coord_2,
+            coord_3,
+
         ]
+        square.sort()
 
-        dist.sort()
-
-        dx = np.abs(a[0] - b[0])
-        dy = np.abs(a[1] - b[1])
-
-        is_zero_dist = 0 not in dist
-        is_equal_side = np.unique(dist[0:4]).size == 1
-        is_equal_diag = np.unique(dist[4:]).size == 1
-        not_rotated = dx == 0 or dy == 0
-
-        if is_zero_dist and is_equal_side and is_equal_diag and not_rotated:
+        if (
+            coord_2 in mat_coords and
+            coord_3 in mat_coords and
+            square not in squares
+        ):
+            squares.append(square)
             count += 1
 
-            # print(coords)
-            # print(dist)
-            # print([dx, dy])
-            # print()
-
-        print([count, coord_count])
-        coord_count += 1
-
     print(count)
-
-    # import code
-    # code.interact(local=dict(globals(), **locals()))
 
 
 if __name__ == "__main__":
